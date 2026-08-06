@@ -1,0 +1,9 @@
+# Defaults for bin/wt-new and bin/wt-rm.
+root = "../worktrees"
+branch_prefix = "exp/"
+base_ref = "HEAD"
+delete_branch = false
+
+[notes]
+layout = "one worktree per experiment"
+cleanup = "wt-rm refuses dirty trees unless --force is used"

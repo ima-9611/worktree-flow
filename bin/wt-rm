@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+REPO_DIR=$(cd -- "$SCRIPT_DIR/.." && pwd)
+. "$REPO_DIR/lib/worktree.sh"
+
+usage() {
+  cat <<'EOF'
+usage: wt-rm [--config PATH] [--force] <experiment>
+Remove the worktree registered for an experiment.
+EOF
+}
+
+config="$REPO_DIR/config/worktrees.toml"
+force="no"
+while [ "$#" -gt 0 ]; do
+  case $1 in
+    --config) [ "$#" -ge 2 ] || { usage >&2; exit 2; }; config=$2; shift 2 ;;
+    --force) force="yes"; shift ;;
+    -h|--help) usage; exit 0 ;;
+    --) shift; break ;;
+    -*) printf 'wt-rm: unknown option: %s\n' "$1" >&2; usage >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+[ "$#" -eq 1 ] || { usage >&2; exit 2; }
+slug=$1
+repo=$(wt_repo_root) || { printf 'wt-rm: not inside a git repository\n' >&2; exit 1; }
+wt_remove "$repo" "$config" "$slug" "$force"

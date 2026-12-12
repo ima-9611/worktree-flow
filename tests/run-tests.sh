@@ -37,6 +37,12 @@ if git show-ref --verify --quiet refs/heads/exp/rpc-cache; then
   fail "branch remains after removal"
 fi
 
+mkdir -p "$TMP/trees/rpc-cache"
+if "$ROOT/bin/wt-new" --config "$config" rpc-cache >/dev/null 2>&1; then
+  fail "existing path accepted"
+fi
+rm -rf "$TMP/trees/rpc-cache"
+
 if "$ROOT/bin/wt-new" --config "$config" 'Bad Slug' >/dev/null 2>&1; then
   fail "invalid slug accepted"
 fi
